@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 from sqlalchemy import Integer, String, Text
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -12,4 +14,4 @@ class Role(Base):
     name: Mapped[str] = mapped_column(String(50), unique=True, nullable=False)
     description: Mapped[str | None] = mapped_column(Text)
 
-    users: Mapped[list['User']] = relationship(back_populates='role')
+    users: Mapped[list[User]] = relationship(back_populates='role')

@@ -1,5 +1,12 @@
+from __future__ import annotations
+
 from sqlalchemy import (
-    Integer, String, ForeignKey, Enum as SAEnum, func,
+    Integer,
+    String,
+    ForeignKey,
+    Enum as SAEnum,
+    func,
+    Boolean
 )
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
@@ -24,4 +31,8 @@ class Sensor(Base):
     sampling_interval: Mapped[int] = mapped_column(Integer, default=60)
     is_enabled: Mapped[bool] = mapped_column(Boolean, default=True)
 
-    equipment: Mapped["Equipment"] = relationship(back_populates="sensors")
+    equipment: Mapped[Equipment] = relationship(back_populates="sensors")
+    telemetry: Mapped[list[Telemetry]] = relationship(
+        back_populates='sensor',
+        cascade='all, delete-orphan'
+    )
