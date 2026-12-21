@@ -1,17 +1,17 @@
 from __future__ import annotations
 
-from sqlalchemy import (
-    Integer,
-    String,
-    ForeignKey,
-    Enum as SAEnum,
-    func,
-    Boolean
-)
+from typing import TYPE_CHECKING
+
+from sqlalchemy import Boolean, ForeignKey, Integer, String
+from sqlalchemy import Enum as SAEnum
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from backend.models.base import Base
-from backend.models.types import numeric_5_2_not_null, SignalUnit
+from backend.models.types import SignalUnit, numeric_5_2_not_null
+
+if TYPE_CHECKING:
+    from backend.models.equipment import Equipment
+    from backend.models.telemetry import Telemetry
 
 
 class Sensor(Base):
@@ -33,6 +33,5 @@ class Sensor(Base):
 
     equipment: Mapped[Equipment] = relationship(back_populates="sensors")
     telemetry: Mapped[list[Telemetry]] = relationship(
-        back_populates='sensor',
-        cascade='all, delete-orphan'
+        back_populates="sensor", cascade="all, delete-orphan"
     )

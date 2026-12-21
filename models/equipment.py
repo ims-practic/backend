@@ -1,10 +1,16 @@
-from datetime import datetime
+from __future__ import annotations
 
-from sqlalchemy import Integer, String, Text, DateTime, Boolean, func
+from datetime import datetime
+from typing import TYPE_CHECKING
+
+from sqlalchemy import Boolean, DateTime, Integer, Text, func
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from backend.models.base import Base
 from backend.models.types import str_100_not_null
+
+if TYPE_CHECKING:
+    from backend.models.sensors import Sensor
 
 
 class Equipment(Base):
@@ -21,7 +27,7 @@ class Equipment(Base):
         DateTime, server_default=func.now(), onupdate=func.now()
     )
 
-    sensors: Mapped[list["Sensor"]] = relationship(
+    sensors: Mapped[list[Sensor]] = relationship(
         back_populates="equipment",
         lazy="selectin",
         cascade="all, delete-orphan",

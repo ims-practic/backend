@@ -1,13 +1,19 @@
-from datetime import datetime
+from __future__ import annotations
 
-from sqlalchemy import Integer, String, DateTime, Boolean, func, ForeignKey
+from datetime import datetime
+from typing import TYPE_CHECKING
+
+from sqlalchemy import Boolean, DateTime, ForeignKey, Integer, String, func
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from backend.models.base import Base
 
+if TYPE_CHECKING:
+    from backend.models.roles import Role
+
 
 class User(Base):
-    __tablename__ = 'users'
+    __tablename__ = "users"
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
     username: Mapped[str] = mapped_column(String(50), nullable=False, unique=True)
@@ -17,4 +23,4 @@ class User(Base):
     is_active: Mapped[bool] = mapped_column(Boolean, default=True)
     created_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now())
 
-    role: Mapped["Role"] = relationship(back_populates='users', lazy='selectin')
+    role: Mapped[Role] = relationship(back_populates="users", lazy="selectin")
