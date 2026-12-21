@@ -23,3 +23,17 @@ class TelemetryQuality(StrEnum):
     WARNING = "warning"
     BAD = "bad"
     INVALID = "invalid"
+
+class AlertSeverity(StrEnum):
+    INFO = "info"
+    LOW = "low"
+    MEDIUM = "medium"
+    HIGH = "high"
+    CRITICAL = "critical"
+
+
+class AlertStatus(StrEnum):
+    TRIGGERED = "triggered"
+    ACKNOWLEDGED = "acknowledged"
+    RESOLVED = "resolved"
+    FALSE_POSITIVE = "false_positive"
