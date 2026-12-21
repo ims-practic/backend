@@ -17,3 +17,10 @@ class SignalUnit(str, Enum):
     WATT = "W"
     HERTZ = "Hz"
     PASCAL = "Pa"
+
+
+class TelemetryQuality(str, Enum):
+    GOOD = 'good'
+    WARNING = 'warning'
+    BAD = 'bad'
+    INVALID = 'invalid'
