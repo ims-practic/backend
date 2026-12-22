@@ -1,0 +1,10 @@
+fastapi
+uvicorn[standard]
+sqlalchemy[asyncio]
+pydantic
+pydantic-settings
+loguru
+alembic
+asyncpg
+python-jose[cryptography]
+argon2-cffi
