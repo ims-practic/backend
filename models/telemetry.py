@@ -7,11 +7,11 @@ from typing import TYPE_CHECKING
 from sqlalchemy import DateTime, Enum, ForeignKey, Index, Integer, Numeric, func
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
-from backend.models.base import Base
-from backend.models.types import TelemetryQuality
+from models.base import Base
+from models.types import TelemetryQuality
 
 if TYPE_CHECKING:
-    from backend.models.sensors import Sensor
+    from models.sensors import Sensor
 
 
 class Telemetry(Base):

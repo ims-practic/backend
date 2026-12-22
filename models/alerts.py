@@ -4,14 +4,14 @@ from datetime import datetime
 from typing import TYPE_CHECKING
 
 from sqlalchemy import DateTime, ForeignKey, Index, Integer, Text
-from sqlalchemy import enum as sa_enum
+from sqlalchemy import Enum as sa_enum
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
-from backend.models.base import Base
-from backend.models.types import AlertSeverity, AlertStatus
+from models.base import Base
+from models.types import AlertSeverity, AlertStatus
 
 if TYPE_CHECKING:
-    from backend.models.user import User
+    from models.user import User
 
 
 class Alert(Base):

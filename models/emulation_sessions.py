@@ -1,17 +1,18 @@
 from __future__ import annotations
 
 from decimal import Decimal
-from typing import TYPE_CHECKING, datetime
+from typing import TYPE_CHECKING
+from datetime import datetime
 
-from sqlalchemy import DateTime, Integer, Numeric, func
-from sqlalchemy.orm import ForeignKey, Mapped, mapped_column, relationship
-from sqlalchemy.orm import enum as SAEnum
+from sqlalchemy import DateTime, Integer, Numeric, func, ForeignKey
+from sqlalchemy.orm import Mapped, mapped_column, relationship
+from sqlalchemy import Enum as SAEnum
 
-from backend.models.base import Base
-from backend.models.types import EmulationStatus
+from models.base import Base
+from models.types import EmulationStatus
 
 if TYPE_CHECKING:
-    from backend.models.users import User
+    from models.users import User
 
 
 class EmulationSessions(Base):

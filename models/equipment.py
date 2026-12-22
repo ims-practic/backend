@@ -6,11 +6,11 @@ from typing import TYPE_CHECKING
 from sqlalchemy import Boolean, DateTime, Integer, Text, func
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
-from backend.models.base import Base
-from backend.models.types import str_100_not_null
+from models.base import Base
+from models.types import str_100_not_null
 
 if TYPE_CHECKING:
-    from backend.models.sensors import Sensor
+    from models.sensors import Sensor
 
 
 class Equipment(Base):

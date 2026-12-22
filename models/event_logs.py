@@ -8,13 +8,13 @@ from sqlalchemy import Enum as SAEnum
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
-from backend.models.base import Base
-from backend.models.types import EventType
+from models.base import Base
+from models.types import EventType
 
 if TYPE_CHECKING:
-    from backend.models.equipments import Equipment
-    from backend.models.sensors import Sensor
-    from backend.models.users import User
+    from models.equipments import Equipment
+    from models.sensors import Sensor
+    from models.users import User
 
 
 class EventLog(Base):

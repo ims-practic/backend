@@ -1,6 +1,5 @@
-from sqlalchemy import true
-from sqlalchemy.ext.asyncio import AsyncAttrs, DeclarativeBase
+from sqlalchemy.orm import DeclarativeBase
 
 
-class Base(AsyncAttrs, DeclarativeBase):
-    __abstract__ = true
+class Base(DeclarativeBase):
+    __abstract__ = True

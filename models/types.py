@@ -1,5 +1,5 @@
 from decimal import Decimal
-from enum import StrEnum
+import enum
 from typing import Annotated
 
 from sqlalchemy import Numeric, String
@@ -9,7 +9,7 @@ str_100_not_null = Annotated[str, mapped_column(String(100), nullable=False)]
 numeric_5_2_not_null = Annotated[Decimal, mapped_column(Numeric(5, 2), nullable=False)]
 
 
-class SignalUnit(StrEnum):
+class SignalUnit(enum.Enum):
     CELSIUS = "C"
     VOLT = "V"
     AMPERE = "A"
@@ -18,14 +18,14 @@ class SignalUnit(StrEnum):
     PASCAL = "Pa"
 
 
-class TelemetryQuality(StrEnum):
+class TelemetryQuality(enum.Enum):
     GOOD = "good"
     WARNING = "warning"
     BAD = "bad"
     INVALID = "invalid"
 
 
-class AlertSeverity(StrEnum):
+class AlertSeverity(enum.Enum):
     INFO = "info"
     LOW = "low"
 
@@ -34,14 +34,14 @@ class AlertSeverity(StrEnum):
     CRITICAL = "critical"
 
 
-class AlertStatus(StrEnum):
+class AlertStatus(enum.Enum):
     TRIGGERED = "triggered"
     ACKNOWLEDGED = "acknowledged"
     RESOLVED = "resolved"
     FALSE_POSITIVE = "false_positive"
 
 
-class EventType(StrEnum):
+class EventType(enum.Enum):
     USER_LOGIN_SUCCESS = "user_login_success"
     USER_LOGIN_FAILURE = "user_login_failure"
     PASSWORD_CHANGE = "password_change"
@@ -64,7 +64,7 @@ class EventType(StrEnum):
     RATE_LIMIT_EXCEEDED = "rate_limit_exceeded"
 
 
-class EmulationStatus(StrEnum):
+class EmulationStatus(enum.Enum):
     PENDING = "pending"  # сессия создана, но еще не запущена движком
     RUNNING = "running"  # эмуляция идет
     PAUSED = "paused"  # на паузе
