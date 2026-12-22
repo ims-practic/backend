@@ -5,11 +5,12 @@ Revises:
 Create Date: 2026-12-22 08:18:12.207755
 
 """
-from typing import Sequence, Union
-
+from typing import Union, Sequence
 from alembic import op
 import sqlalchemy as sa
+from sqlalchemy import Text
 from sqlalchemy.dialects import postgresql
+
 
 # revision identifiers, used by Alembic.
 revision: str = '00381ebe17a6'
