@@ -4,7 +4,7 @@ from datetime import datetime
 from typing import TYPE_CHECKING
 
 from sqlalchemy import DateTime, ForeignKey, Index, Integer, Text
-from sqlalchemy import Enum as sa_enum
+from sqlalchemy import En as sa_enum
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from models.base import Base
@@ -24,9 +24,9 @@ class Alert(Base):
     )
     message: Mapped[str] = mapped_column(Text)
 
-    triggered_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
-    acknowledged_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
-    resolved_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    triggered_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server-default=func.now())
+    acknowledged_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server-default=func.now())
+    resolved_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server-default=func.now())
 
     sensor_id: Mapped[int] = mapped_column(
         ForeignKey("sensors.id", ondelete="CASCADE"), nullable=False
