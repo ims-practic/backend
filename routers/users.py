@@ -33,10 +33,12 @@ async def create_user(
     current_user: User = Depends(require_roles("Admin")),
 ) -> User:
     if await db.scalar(select(User).where(User.username == payload.username)):
-        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="Username already exists")
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT, detail="Имя пользователя уже занято"
+        )
     role = await db.get(Role, payload.role_id)
     if role is None:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Role not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Роль не найдена")
     user = User(
         username=payload.username,
         full_name=payload.full_name,
@@ -66,13 +68,13 @@ async def update_user(
 ) -> User:
     user = await db.get(User, user_id)
     if user is None:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="User not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Пользователь не найден")
     values = payload.model_dump(exclude_unset=True)
     password = values.pop("password", None)
     if password is not None:
         user.password_hash = hash_password(password)
     if "role_id" in values and await db.get(Role, values["role_id"]) is None:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Role not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Роль не найдена")
     for field, value in values.items():
         setattr(user, field, value)
     await log_event(

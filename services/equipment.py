@@ -30,7 +30,7 @@ async def list_equipment(
 async def create_equipment(db: AsyncSession, payload: EquipmentCreate, user_id: int) -> Equipment:
     if await db.scalar(select(Equipment).where(Equipment.name == payload.name)):
         raise HTTPException(
-            status_code=status.HTTP_409_CONFLICT, detail="Equipment name already exists"
+            status_code=status.HTTP_409_CONFLICT, detail="Наименование оборудования уже занято"
         )
     equipment = Equipment(**payload.model_dump())
     db.add(equipment)
@@ -50,7 +50,7 @@ async def create_equipment(db: AsyncSession, payload: EquipmentCreate, user_id: 
 async def get_equipment(db: AsyncSession, equipment_id: int) -> Equipment:
     equipment = await db.get(Equipment, equipment_id)
     if equipment is None:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Equipment not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Оборудование не найдено")
     return equipment
 
 
@@ -69,7 +69,7 @@ async def update_equipment(
         )
         if duplicate is not None:
             raise HTTPException(
-                status_code=status.HTTP_409_CONFLICT, detail="Equipment name already exists"
+                status_code=status.HTTP_409_CONFLICT, detail="Наименование оборудования уже занято"
             )
     for field, value in values.items():
         setattr(equipment, field, value)

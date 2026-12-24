@@ -40,5 +40,5 @@ class UserUpdate(BaseModel):
     @classmethod
     def reject_null_values(cls, values: object) -> object:
         if isinstance(values, dict) and any(value is None for value in values.values()):
-            raise ValueError("User update fields cannot be null")
+            raise ValueError("Поля обновления пользователя не могут быть пустыми")
         return values

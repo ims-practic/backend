@@ -14,13 +14,13 @@ def sensor_range_error(
     critical_threshold: Decimal,
 ) -> str | None:
     if min_value >= max_value:
-        return "min_value must be less than max_value"
+        return "Минимальное значение должно быть меньше максимального"
     if not min_value <= warning_threshold <= max_value:
-        return "warning_threshold must be within sensor range"
+        return "Порог предупреждения должен быть в диапазоне датчика"
     if not min_value <= critical_threshold <= max_value:
-        return "critical_threshold must be within sensor range"
+        return "Критический порог должен быть в диапазоне датчика"
     if abs(warning_threshold) >= abs(critical_threshold):
-        return "warning_threshold must be lower than critical_threshold"
+        return "Порог предупреждения должен быть меньше критического порога"
     return None
 
 
@@ -65,7 +65,7 @@ class SensorUpdate(BaseModel):
     @classmethod
     def reject_null_values(cls, values: object) -> object:
         if isinstance(values, dict) and any(value is None for value in values.values()):
-            raise ValueError("Sensor update fields cannot be null")
+            raise ValueError("Поля обновления датчика не могут быть пустыми")
         return values
 
 

@@ -46,7 +46,7 @@ def test_sensor_range_validation_rejects_reversed_thresholds() -> None:
         Decimal("70.00"),
     )
 
-    assert error == "warning_threshold must be lower than critical_threshold"
+    assert error == "Порог предупреждения должен быть меньше критического порога"
 
 
 def test_sensor_range_validation_accepts_valid_thresholds() -> None:

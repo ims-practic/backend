@@ -39,7 +39,7 @@ async def create_sensor(
     current_user: User = Depends(require_roles("Engineer", "Admin")),
 ) -> Sensor:
     if await db.get(Equipment, payload.equipment_id) is None:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Equipment not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Оборудование не найдено")
     sensor = Sensor(**payload.model_dump())
     db.add(sensor)
     await db.flush()
@@ -64,7 +64,7 @@ async def get_sensor(
 ) -> Sensor:
     sensor = await db.get(Sensor, sensor_id)
     if sensor is None:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Sensor not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Датчик не найден")
     return sensor
 
 
@@ -77,10 +77,10 @@ async def update_sensor(
 ) -> Sensor:
     sensor = await db.get(Sensor, sensor_id)
     if sensor is None:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Sensor not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Датчик не найден")
     values = payload.model_dump(exclude_unset=True)
     if "equipment_id" in values and await db.get(Equipment, values["equipment_id"]) is None:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Equipment not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Оборудование не найдено")
     merged = {
         "min_value": sensor.min_value,
         "max_value": sensor.max_value,
@@ -121,7 +121,7 @@ async def list_equipment_sensors(
     _: User = Depends(require_roles("Operator", "Engineer", "Admin")),
 ) -> list[Sensor]:
     if await db.get(Equipment, equipment_id) is None:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Equipment not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Оборудование не найдено")
     result = await db.scalars(
         select(Sensor).where(Sensor.equipment_id == equipment_id).order_by(Sensor.id)
     )

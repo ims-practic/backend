@@ -16,7 +16,7 @@ async def login(payload: LoginRequest, db: AsyncSession = Depends(get_db)) -> To
     if token is None:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Invalid credentials or inactive account",
+            detail="Неверные учётные данные или учётная запись неактивна",
         )
     return TokenResponse(access_token=token)
 

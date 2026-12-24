@@ -25,7 +25,7 @@ class EquipmentUpdate(BaseModel):
         if isinstance(values, dict) and any(
             field in values and values[field] is None for field in required_fields
         ):
-            raise ValueError("Equipment fields cannot be null")
+            raise ValueError("Поля оборудования не могут быть пустыми")
         return values
 
 

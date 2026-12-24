@@ -38,7 +38,7 @@ async def get_alert(
 ) -> Alert:
     alert = await db.get(Alert, alert_id)
     if alert is None:
-        raise HTTPException(status_code=404, detail="Alert not found")
+        raise HTTPException(status_code=404, detail="Уведомление не найдено")
     return alert
 
 
