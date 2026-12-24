@@ -3,7 +3,7 @@ from dataclasses import dataclass
 from fastapi import WebSocket
 
 
-@dataclass
+@dataclass(frozen=True)  # frozen: Connection кладётся в set, нужен __hash__
 class Connection:
     websocket: WebSocket
     user_id: int
