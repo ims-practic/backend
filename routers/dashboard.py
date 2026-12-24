@@ -55,7 +55,7 @@ async def dashboard(
             "alarm": sum(1 for item in equipments if item.status and item.id in alarm_ids),
             "inactive": sum(1 for item in equipments if not item.status),
         },
-        "latest_telemetry": latest,
+        "latest_telemetry": [TelemetryRead.model_validate(t) for t in latest],
         "active_alerts": len(alerts),
         "websocket_status": "available",
     }
