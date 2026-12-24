@@ -1,6 +1,6 @@
 from datetime import datetime
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 
 class RoleRead(BaseModel):
@@ -35,3 +35,10 @@ class UserUpdate(BaseModel):
     password: str | None = Field(default=None, min_length=8, max_length=128)
     role_id: int | None = None
     is_active: bool | None = None
+
+    @model_validator(mode="before")
+    @classmethod
+    def reject_null_values(cls, values: object) -> object:
+        if isinstance(values, dict) and any(value is None for value in values.values()):
+            raise ValueError("User update fields cannot be null")
+        return values
