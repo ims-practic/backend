@@ -103,7 +103,9 @@ class EmulatorEngine:
                         break
                     midpoint = (sensor.min_value + sensor.max_value) / 2
                     deviation = (sensor.max_value - sensor.min_value) / 4
-                    value = midpoint + Decimal(str(random.uniform(-float(deviation), float(deviation))))
+                    value = midpoint + Decimal(
+                        str(random.uniform(-float(deviation), float(deviation)))
+                    )
                     # ponytail: принудительная авария только на части датчиков (id % 4 == 0),
                     # иначе за пару минут весь реестр уходит в аварию и дашборд всегда показывает 0 нормы
                     if iteration % 20 == 0 and sensor.id % 4 == 0:

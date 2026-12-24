@@ -24,7 +24,9 @@ async def list_alerts(
     query = select(Alert)
     if status_filter is not None:
         query = query.where(Alert.status == status_filter)
-    query = query.order_by(Alert.triggered_at.desc()).offset((page - 1) * page_size).limit(page_size)
+    query = (
+        query.order_by(Alert.triggered_at.desc()).offset((page - 1) * page_size).limit(page_size)
+    )
     return list(await db.scalars(query))
 
 

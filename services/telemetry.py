@@ -37,11 +37,11 @@ async def process_telemetry(
     alert: Alert | None = None
     if quality in (TelemetryQuality.WARNING, TelemetryQuality.BAD):
         severity = (
-            AlertSeverity.CRITICAL
-            if quality == TelemetryQuality.BAD
-            else AlertSeverity.WARNING
+            AlertSeverity.CRITICAL if quality == TelemetryQuality.BAD else AlertSeverity.WARNING
         )
-        threshold = "критический порог" if severity == AlertSeverity.CRITICAL else "порог предупреждения"
+        threshold = (
+            "критический порог" if severity == AlertSeverity.CRITICAL else "порог предупреждения"
+        )
         alert = Alert(
             severity=severity,
             status=AlertStatus.FIRING,
