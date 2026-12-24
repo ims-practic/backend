@@ -223,3 +223,6 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+# Локальные базы данных SQLite
+*.db
+dev.db

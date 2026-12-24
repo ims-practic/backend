@@ -15,30 +15,38 @@ branch_labels = None
 depends_on = None
 
 
+SIGNAL_TYPES = ("TEMPERATURE", "VOLTAGE", "CURRENT", "POWER", "FREQUENCY", "PRESSURE")
+
+
 def upgrade() -> None:
+    # op.add_column не создаёт enum-тип автоматически — создаём его явно  # noqa: RUF003
+    sa.Enum(*SIGNAL_TYPES, name="signaltype").create(op.get_bind(), checkfirst=True)
     op.add_column(
         "sensors",
-        sa.Column("signal_type", sa.Enum(
-            "TEMPERATURE",
-            "VOLTAGE",
-            "CURRENT",
-            "POWER",
-            "FREQUENCY",
-            "PRESSURE",
-            name="signaltype",
-        ), nullable=True),
+        sa.Column(
+            "signal_type",
+            sa.Enum(
+                *SIGNAL_TYPES,
+                name="signaltype",
+            ),
+            nullable=True,
+        ),
     )
     op.add_column(
         "sensors",
-        sa.Column("unit", sa.Enum(
-            "CELSIUS",
-            "VOLT",
-            "AMPERE",
-            "WATT",
-            "HERTZ",
-            "PASCAL",
-            name="signalunit",
-        ), nullable=True),
+        sa.Column(
+            "unit",
+            sa.Enum(
+                "CELSIUS",
+                "VOLT",
+                "AMPERE",
+                "WATT",
+                "HERTZ",
+                "PASCAL",
+                name="signalunit",
+            ),
+            nullable=True,
+        ),
     )
     op.execute("ALTER TABLE emulation_sessions ADD COLUMN IF NOT EXISTS sensor_id INTEGER")
     op.create_foreign_key(
@@ -76,14 +84,28 @@ def upgrade() -> None:
             unit = 'CELSIUS'
         WHERE signal_type IS NULL OR unit IS NULL
     """)
-    op.alter_column("sensors", "signal_type", existing_type=sa.Enum(name="signaltype"), nullable=False)
+    op.alter_column(
+        "sensors", "signal_type", existing_type=sa.Enum(name="signaltype"), nullable=False
+    )
     op.alter_column("sensors", "unit", existing_type=sa.Enum(name="signalunit"), nullable=False)
     op.drop_column("sensors", "signal_type_unit")
-    op.alter_column("emulation_sessions", "stopped_at", existing_type=sa.DateTime(timezone=True), nullable=True)
-    op.alter_column("alerts", "acknowledged_at", existing_type=sa.DateTime(timezone=True), nullable=True)
-    op.alter_column("alerts", "resolved_at", existing_type=sa.DateTime(timezone=True), nullable=True)
+    op.alter_column(
+        "emulation_sessions", "stopped_at", existing_type=sa.DateTime(timezone=True), nullable=True
+    )
+    op.alter_column(
+        "alerts", "acknowledged_at", existing_type=sa.DateTime(timezone=True), nullable=True
+    )
+    op.alter_column(
+        "alerts", "resolved_at", existing_type=sa.DateTime(timezone=True), nullable=True
+    )
     op.alter_column("alerts", "acknowledged_by_id", existing_type=sa.Integer(), nullable=True)
-    op.alter_column("users", "password_hash", type_=sa.String(length=255), existing_type=sa.String(length=60), nullable=False)
+    op.alter_column(
+        "users",
+        "password_hash",
+        type_=sa.String(length=255),
+        existing_type=sa.String(length=60),
+        nullable=False,
+    )
     op.execute("ALTER TYPE alertseverity ADD VALUE IF NOT EXISTS 'WARNING'")
     op.execute("ALTER TYPE alertstatus ADD VALUE IF NOT EXISTS 'FIRING'")
     for event_type in (
@@ -110,4 +132,11 @@ def downgrade() -> None:
     op.drop_column("emulation_sessions", "sensor_id")
     op.drop_column("sensors", "unit")
     op.drop_column("sensors", "signal_type")
-    op.alter_column("users", "password_hash", type_=sa.String(length=60), existing_type=sa.String(length=255), nullable=False)
+    op.alter_column(
+        "users",
+        "password_hash",
+        type_=sa.String(length=60),
+        existing_type=sa.String(length=255),
+        nullable=False,
+    )
+    sa.Enum(*SIGNAL_TYPES, name="signaltype").drop(op.get_bind(), checkfirst=True)

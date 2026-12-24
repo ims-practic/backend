@@ -64,3 +64,9 @@ app.include_router(alerts.router)
 app.include_router(events.router)
 app.include_router(dashboard.router)
 app.include_router(websocket.router)
+
+
+@app.get("/health", tags=["health"])
+async def health() -> dict[str, str]:
+    """Проверка доступности сервиса."""
+    return {"status": "ok"}
