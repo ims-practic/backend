@@ -1,7 +1,27 @@
 from decimal import Decimal
+from typing import Annotated
 
 from models.types import SignalType, SignalUnit
 from pydantic import BaseModel, ConfigDict, Field, model_validator
+
+SensorDecimal = Annotated[Decimal, Field(max_digits=5, decimal_places=2)]
+
+
+def sensor_range_error(
+    min_value: Decimal,
+    max_value: Decimal,
+    warning_threshold: Decimal,
+    critical_threshold: Decimal,
+) -> str | None:
+    if min_value >= max_value:
+        return "min_value must be less than max_value"
+    if not min_value <= warning_threshold <= max_value:
+        return "warning_threshold must be within sensor range"
+    if not min_value <= critical_threshold <= max_value:
+        return "critical_threshold must be within sensor range"
+    if abs(warning_threshold) >= abs(critical_threshold):
+        return "warning_threshold must be lower than critical_threshold"
+    return None
 
 
 class SensorCreate(BaseModel):
@@ -9,23 +29,23 @@ class SensorCreate(BaseModel):
     name: str = Field(min_length=1, max_length=50)
     signal_type: SignalType
     unit: SignalUnit
-    min_value: Decimal
-    max_value: Decimal
-    warning_threshold: Decimal
-    critical_threshold: Decimal
+    min_value: SensorDecimal
+    max_value: SensorDecimal
+    warning_threshold: SensorDecimal
+    critical_threshold: SensorDecimal
     sampling_interval: int = Field(default=60, ge=1)
     is_enabled: bool = True
 
     @model_validator(mode="after")
     def validate_ranges(self) -> "SensorCreate":
-        if self.min_value >= self.max_value:
-            raise ValueError("min_value must be less than max_value")
-        if not self.min_value <= self.warning_threshold <= self.max_value:
-            raise ValueError("warning_threshold must be within sensor range")
-        if not self.min_value <= self.critical_threshold <= self.max_value:
-            raise ValueError("critical_threshold must be within sensor range")
-        if abs(self.warning_threshold) >= abs(self.critical_threshold):
-            raise ValueError("warning_threshold must be lower than critical_threshold")
+        error = sensor_range_error(
+            self.min_value,
+            self.max_value,
+            self.warning_threshold,
+            self.critical_threshold,
+        )
+        if error is not None:
+            raise ValueError(error)
         return self
 
 
@@ -34,12 +54,19 @@ class SensorUpdate(BaseModel):
     name: str | None = Field(default=None, min_length=1, max_length=50)
     signal_type: SignalType | None = None
     unit: SignalUnit | None = None
-    min_value: Decimal | None = None
-    max_value: Decimal | None = None
-    warning_threshold: Decimal | None = None
-    critical_threshold: Decimal | None = None
+    min_value: SensorDecimal | None = None
+    max_value: SensorDecimal | None = None
+    warning_threshold: SensorDecimal | None = None
+    critical_threshold: SensorDecimal | None = None
     sampling_interval: int | None = Field(default=None, ge=1)
     is_enabled: bool | None = None
+
+    @model_validator(mode="before")
+    @classmethod
+    def reject_null_values(cls, values: object) -> object:
+        if isinstance(values, dict) and any(value is None for value in values.values()):
+            raise ValueError("Sensor update fields cannot be null")
+        return values
 
 
 class SensorRead(BaseModel):

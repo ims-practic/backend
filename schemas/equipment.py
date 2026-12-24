@@ -1,6 +1,6 @@
 from datetime import datetime
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 
 class EquipmentCreate(BaseModel):
@@ -17,6 +17,16 @@ class EquipmentUpdate(BaseModel):
     location: str | None = Field(default=None, min_length=1, max_length=100)
     status: bool | None = None
     description: str | None = None
+
+    @model_validator(mode="before")
+    @classmethod
+    def reject_null_required_fields(cls, values: object) -> object:
+        required_fields = ("name", "equipment_type", "location", "status")
+        if isinstance(values, dict) and any(
+            field in values and values[field] is None for field in required_fields
+        ):
+            raise ValueError("Equipment fields cannot be null")
+        return values
 
 
 class EquipmentRead(BaseModel):
