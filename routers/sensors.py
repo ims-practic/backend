@@ -132,7 +132,7 @@ async def list_equipment_sensors(
 async def start_emulation(
     sensor_id: int,
     current_user: User = Depends(require_roles("Engineer", "Admin")),
-):
+) -> dict[str, str | int]:
     try:
         session = await emulator_engine.start(sensor_id, current_user.id)
     except LookupError as exc:
@@ -146,7 +146,7 @@ async def start_emulation(
 async def stop_emulation(
     sensor_id: int,
     current_user: User = Depends(require_roles("Engineer", "Admin")),
-):
+) -> dict[str, str | int]:
     try:
         session = await emulator_engine.stop(sensor_id, current_user.id)
     except LookupError as exc:
