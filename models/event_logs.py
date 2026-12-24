@@ -23,9 +23,7 @@ class EventLog(Base):
 
     id: Mapped[int] = mapped_column(primary_key=True)
     event_type: Mapped[EventType] = mapped_column(SAEnum(EventType), index=True)
-    details: Mapped[dict[str, Any] | None] = mapped_column(
-        JSON().with_variant(JSONB, "postgresql")
-    )
+    details: Mapped[dict[str, Any] | None] = mapped_column(JSON().with_variant(JSONB, "postgresql"))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
     user_id: Mapped[int | None] = mapped_column(

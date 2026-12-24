@@ -76,8 +76,12 @@ async def list_telemetry(
     if sensor_id is not None:
         query = query.where(Telemetry.sensor_id == sensor_id)
     if last_minutes is not None:
-        query = query.where(Telemetry.measured_at >= datetime.now(UTC) - timedelta(minutes=last_minutes))
-    query = query.order_by(desc(Telemetry.measured_at)).offset((page - 1) * page_size).limit(page_size)
+        query = query.where(
+            Telemetry.measured_at >= datetime.now(UTC) - timedelta(minutes=last_minutes)
+        )
+    query = (
+        query.order_by(desc(Telemetry.measured_at)).offset((page - 1) * page_size).limit(page_size)
+    )
     return list(await db.scalars(query))
 
 

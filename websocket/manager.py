@@ -3,7 +3,7 @@ from dataclasses import dataclass
 from fastapi import WebSocket
 
 
-@dataclass
+@dataclass(frozen=True)  # frozen: Connection кладётся в set, нужен __hash__
 class Connection:
     websocket: WebSocket
     user_id: int
@@ -14,7 +14,9 @@ class ConnectionManager:
         self.active: dict[int, set[Connection]] = {}
 
     async def connect(self, websocket: WebSocket, user_id: int) -> None:
-        await websocket.accept()
+        # Эхо подпротокола "bearer" обязательно: клиент прислал Sec-WebSocket-Protocol,
+        # Chrome рвёт handshake, если сервер не вернул выбранный подпротокол в 101.
+        await websocket.accept(subprotocol="bearer")
         self.active.setdefault(user_id, set()).add(Connection(websocket, user_id))
 
     def disconnect(self, websocket: WebSocket, user_id: int) -> None:

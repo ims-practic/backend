@@ -1,4 +1,4 @@
-# IMS - Industrial Monitoring System
+# IMS - Industrial Equipment Monitoring System
 
 ## Назначение
 
@@ -10,8 +10,7 @@ Backend MVP для мониторинга промышленного обору�
 - история телеметрии;
 - автоматическое обнаружение отклонений;
 - уведомления и журналы событий;
-- обновления через WebSocket;
-- Dashboard.
+- обновления через WebSocket.
 
 ## Технологии
 
@@ -35,6 +34,7 @@ docker compose up --build
 
 - API: `http://localhost:8000`
 - Swagger: `http://localhost:8000/docs`
+- Проверка доступности: `GET http://localhost:8000/health`
 - PostgreSQL: `localhost:5432`
 
 Docker-образ сначала применяет `alembic upgrade head`, затем запускает Uvicorn. При старте приложение также создаёт роли и начального администратора.
@@ -44,7 +44,11 @@ Docker-образ сначала применяет `alembic upgrade head`, за
 - `ADMIN_USERNAME`
 - `ADMIN_PASSWORD`
 
-В продакшене замените пароль администратора и `JWT_SECRET`.
+Секреты (`DATABASE_URL`, `JWT_SECRET`, `ADMIN_PASSWORD`) не имеют значений
+по умолчанию: приложение не запустится, если они не заданы в окружении или
+`.env`. В репозитории хранится только шаблон `.env.example` с плейсхолдерами.
+В продакшене обязательно замените пароль администратора и `JWT_SECRET`
+на случайные значения.
 
 ## Локальный запуск
 
@@ -57,11 +61,19 @@ alembic upgrade head
 uvicorn main:app --host 0.0.0.0 --port 8000
 ```
 
-Переменная `DATABASE_URL` должна указывать на PostgreSQL с async-драйвером:
+Скопируйте `.env.example` в `.env` и заполните обязательные переменные:
+
+- `DATABASE_URL` — строка подключения к PostgreSQL с async-драйвером;
+- `JWT_SECRET` — длинная случайная строка для подписи токенов;
+- `ADMIN_PASSWORD` — пароль начального администратора.
+
+Пример `DATABASE_URL`:
 
 ```text
 postgresql+asyncpg://ims:ims@localhost:5432/ims
 ```
+
+Файл `.env` не коммитится в Git.
 
 ## Структура
 
@@ -201,7 +213,14 @@ Firing -> Acknowledged -> Resolved
 Подключение:
 
 ```text
-ws://localhost:8000/ws/telemetry?token=<JWT>
+ws://localhost:8000/ws/telemetry
+```
+
+Токен передаётся не в query-параметре, а в заголовке `Sec-WebSocket-Protocol`
+в виде подпротоколов `bearer, <JWT>` (иначе он светился бы в логах прокси):
+
+```ts
+new WebSocket("ws://localhost:8000/ws/telemetry", ["bearer", token]);
 ```
 
 События:

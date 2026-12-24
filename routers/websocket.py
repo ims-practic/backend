@@ -10,7 +10,14 @@ router = APIRouter()
 
 
 @router.websocket("/ws/telemetry")
-async def telemetry_websocket(websocket: WebSocket, token: str) -> None:
+async def telemetry_websocket(websocket: WebSocket) -> None:
+    # Токен передаётся в Sec-WebSocket-Protocol (подпротоколы "bearer", <token>),
+    # вместо query-параметра: query-параметры попадают в логи прокси и сервера.
+    subprotocols = websocket.scope.get("subprotocols") or []
+    token = subprotocols[1] if len(subprotocols) == 2 and subprotocols[0] == "bearer" else None
+    if token is None:
+        await websocket.close(code=1008)
+        return
     try:
         payload = jwt.decode(
             token,

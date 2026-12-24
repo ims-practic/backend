@@ -50,12 +50,16 @@ async def dashboard(
 
     return {
         "equipment": {
-            "normal": sum(1 for item in equipments if item.status and item.id not in alarm_ids and item.id not in warning_ids),
+            "normal": sum(
+                1
+                for item in equipments
+                if item.status and item.id not in alarm_ids and item.id not in warning_ids
+            ),
             "warning": sum(1 for item in equipments if item.status and item.id in warning_ids),
             "alarm": sum(1 for item in equipments if item.status and item.id in alarm_ids),
             "inactive": sum(1 for item in equipments if not item.status),
         },
-        "latest_telemetry": latest,
+        "latest_telemetry": [TelemetryRead.model_validate(t) for t in latest],
         "active_alerts": len(alerts),
         "websocket_status": "available",
     }
@@ -68,6 +72,8 @@ async def telemetry_last_15_minutes(
 ) -> list[Telemetry]:
     cutoff = datetime.now(UTC) - timedelta(minutes=15)
     result = await db.scalars(
-        select(Telemetry).where(Telemetry.measured_at >= cutoff).order_by(Telemetry.measured_at.desc())
+        select(Telemetry)
+        .where(Telemetry.measured_at >= cutoff)
+        .order_by(Telemetry.measured_at.desc())
     )
     return list(result)

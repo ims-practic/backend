@@ -1,3 +1,4 @@
+from collections.abc import AsyncGenerator
 from contextlib import asynccontextmanager
 
 from core.config import get_settings
@@ -13,7 +14,7 @@ from sqlalchemy import select
 
 
 @asynccontextmanager
-async def lifespan(app: FastAPI):
+async def lifespan(app: FastAPI) -> AsyncGenerator[None]:
     async with engine.begin() as connection:
         await connection.run_sync(Base.metadata.create_all)
     async with SessionLocal() as db:
@@ -64,3 +65,9 @@ app.include_router(alerts.router)
 app.include_router(events.router)
 app.include_router(dashboard.router)
 app.include_router(websocket.router)
+
+
+@app.get("/health", tags=["health"])
+async def health() -> dict[str, str]:
+    """Проверка доступности сервиса."""
+    return {"status": "ok"}

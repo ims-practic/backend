@@ -39,5 +39,7 @@ async def list_events(
         query = query.where(EventLog.sensor_id == sensor_id)
     if event_type is not None:
         query = query.where(EventLog.event_type == event_type)
-    query = query.order_by(EventLog.created_at.desc()).offset((page - 1) * page_size).limit(page_size)
+    query = (
+        query.order_by(EventLog.created_at.desc()).offset((page - 1) * page_size).limit(page_size)
+    )
     return list(await db.scalars(query))

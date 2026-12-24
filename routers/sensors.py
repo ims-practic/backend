@@ -89,11 +89,17 @@ async def update_sensor(
         **values,
     }
     if merged["min_value"] >= merged["max_value"]:
-        raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail="Invalid sensor range")
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail="Invalid sensor range"
+        )
     if not merged["min_value"] <= merged["warning_threshold"] <= merged["max_value"]:
-        raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail="Invalid warning threshold")
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail="Invalid warning threshold"
+        )
     if not merged["min_value"] <= merged["critical_threshold"] <= merged["max_value"]:
-        raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail="Invalid critical threshold")
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail="Invalid critical threshold"
+        )
     for field, value in values.items():
         setattr(sensor, field, value)
     await log_event(
@@ -117,7 +123,9 @@ async def list_equipment_sensors(
 ) -> list[Sensor]:
     if await db.get(Equipment, equipment_id) is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Equipment not found")
-    result = await db.scalars(select(Sensor).where(Sensor.equipment_id == equipment_id).order_by(Sensor.id))
+    result = await db.scalars(
+        select(Sensor).where(Sensor.equipment_id == equipment_id).order_by(Sensor.id)
+    )
     return list(result)
 
 
@@ -125,7 +133,7 @@ async def list_equipment_sensors(
 async def start_emulation(
     sensor_id: int,
     current_user: User = Depends(require_roles("Engineer", "Admin")),
-):
+) -> dict[str, object]:
     try:
         session = await emulator_engine.start(sensor_id, current_user.id)
     except LookupError as exc:
@@ -139,7 +147,7 @@ async def start_emulation(
 async def stop_emulation(
     sensor_id: int,
     current_user: User = Depends(require_roles("Engineer", "Admin")),
-):
+) -> dict[str, object]:
     try:
         session = await emulator_engine.stop(sensor_id, current_user.id)
     except LookupError as exc:

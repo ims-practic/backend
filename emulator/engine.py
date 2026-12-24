@@ -103,8 +103,12 @@ class EmulatorEngine:
                         break
                     midpoint = (sensor.min_value + sensor.max_value) / 2
                     deviation = (sensor.max_value - sensor.min_value) / 4
-                    value = midpoint + Decimal(str(random.uniform(-float(deviation), float(deviation))))
-                    if iteration % 20 == 0:
+                    value = midpoint + Decimal(
+                        str(random.uniform(-float(deviation), float(deviation)))
+                    )
+                    # ponytail: принудительная авария только на части датчиков (id % 4 == 0),
+                    # иначе за пару минут весь реестр уходит в аварию и дашборд всегда показывает 0 нормы
+                    if iteration % 20 == 0 and sensor.id % 4 == 0:
                         value = sensor.critical_threshold + Decimal("1")
                     telemetry, alert = await process_telemetry(db, sensor, value)
                     await log_event(
@@ -113,6 +117,19 @@ class EmulatorEngine:
                         sensor_id=sensor.id,
                         details={"telemetry_id": telemetry.id, "session_id": session_id},
                     )
+                    if alert is not None:
+                        # §10.2: обнаружение отклонения фиксируется в журнале событий
+                        await log_event(
+                            db,
+                            EventType.ALERT_TRIGGERED,
+                            equipment_id=sensor.equipment_id,
+                            sensor_id=sensor.id,
+                            details={
+                                "alert_id": alert.id,
+                                "severity": alert.severity.value,
+                                "value": float(value),
+                            },
+                        )
                     await db.commit()
 
                     await connection_manager.broadcast(

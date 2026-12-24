@@ -56,6 +56,8 @@ quote-style = "double"
 python_version = "3.13"
 mypy_path = "backend"
 packages = ["backend"]
+# тесты проверяются pytest, строгая типизация для них не требуется
+exclude = "tests/"
 
 # строгость: модель и схемы должны быть типизированы полностью
 disallow_untyped_defs = true
@@ -73,4 +75,8 @@ ignore_errors = true
 
 [[tool.mypy.overrides]]
 module = ["asyncpg.*"]
+ignore_missing_imports = true
+
+[[tool.mypy.overrides]]
+module = ["jose.*"]
 ignore_missing_imports = true
