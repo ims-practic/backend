@@ -213,7 +213,14 @@ Firing -> Acknowledged -> Resolved
 Подключение:
 
 ```text
-ws://localhost:8000/ws/telemetry?token=<JWT>
+ws://localhost:8000/ws/telemetry
+```
+
+Токен передаётся не в query-параметре, а в заголовке `Sec-WebSocket-Protocol`
+в виде подпротоколов `bearer, <JWT>` (иначе он светился бы в логах прокси):
+
+```ts
+new WebSocket("ws://localhost:8000/ws/telemetry", ["bearer", token]);
 ```
 
 События:
