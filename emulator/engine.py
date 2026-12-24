@@ -115,6 +115,19 @@ class EmulatorEngine:
                         sensor_id=sensor.id,
                         details={"telemetry_id": telemetry.id, "session_id": session_id},
                     )
+                    if alert is not None:
+                        # §10.2: обнаружение отклонения фиксируется в журнале событий
+                        await log_event(
+                            db,
+                            EventType.ALERT_TRIGGERED,
+                            equipment_id=sensor.equipment_id,
+                            sensor_id=sensor.id,
+                            details={
+                                "alert_id": alert.id,
+                                "severity": alert.severity.value,
+                                "value": float(value),
+                            },
+                        )
                     await db.commit()
 
                     await connection_manager.broadcast(
