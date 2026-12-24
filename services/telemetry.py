@@ -41,10 +41,11 @@ async def process_telemetry(
             if quality == TelemetryQuality.BAD
             else AlertSeverity.WARNING
         )
+        threshold = "критический порог" if severity == AlertSeverity.CRITICAL else "порог предупреждения"
         alert = Alert(
             severity=severity,
             status=AlertStatus.FIRING,
-            message=f"Sensor {sensor.name} reported {quality.value} value {value}",
+            message=f"Датчик «{sensor.name}» превысил {threshold}: {value:.2f} {sensor.unit.value}",
             triggered_at=datetime.now(UTC),
             sensor_id=sensor.id,
             telemetry_id=telemetry.id,
