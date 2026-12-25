@@ -10,6 +10,7 @@ from models import Base
 from models.roles import Role
 from models.users import User
 from routers import alerts, auth, dashboard, equipment, events, sensors, telemetry, users, websocket
+from services.demo_mode import reset_stale_sessions, seed_demo_data, start_demo_emulation
 from sqlalchemy import select
 
 
@@ -42,6 +43,13 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None]:
                     )
                 )
                 await db.commit()
+
+        # Задачи эмуляции живут в памяти процесса: после перезапуска сессии висят в RUNNING.
+        await reset_stale_sessions(db)
+
+        if settings.demo:
+            await seed_demo_data(db)
+            await start_demo_emulation(db)
     yield
     await engine.dispose()
 

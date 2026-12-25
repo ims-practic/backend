@@ -25,9 +25,9 @@ async def create_telemetry(
 ) -> Telemetry:
     sensor = await db.get(Sensor, payload.sensor_id)
     if sensor is None:
-        raise HTTPException(status_code=404, detail="Sensor not found")
+        raise HTTPException(status_code=404, detail="Датчик не найден")
     if not sensor.is_enabled:
-        raise HTTPException(status_code=409, detail="Sensor is disabled")
+        raise HTTPException(status_code=409, detail="Датчик выключен")
     telemetry, alert = await process_telemetry(db, sensor, payload.value, payload.measured_at)
     await log_event(
         db,
@@ -94,7 +94,7 @@ async def sensor_telemetry(
     _: User = Depends(require_roles("Operator", "Engineer", "Admin")),
 ) -> list[Telemetry]:
     if await db.get(Sensor, sensor_id) is None:
-        raise HTTPException(status_code=404, detail="Sensor not found")
+        raise HTTPException(status_code=404, detail="Датчик не найден")
     result = await db.scalars(
         select(Telemetry)
         .where(Telemetry.sensor_id == sensor_id)

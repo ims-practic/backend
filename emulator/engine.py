@@ -25,17 +25,17 @@ class EmulatorEngine:
     async def start(
         self,
         sensor_id: int,
-        user_id: int,
+        user_id: int | None = None,
     ) -> EmulationSessions:
         if self.is_running(sensor_id):
-            raise RuntimeError("An active emulation session already exists")
+            raise RuntimeError("Эмуляция для этого датчика уже запущена")
 
         async with SessionLocal() as db:
             sensor = await db.get(Sensor, sensor_id)
             if sensor is None:
-                raise LookupError("Sensor not found")
+                raise LookupError("Датчик не найден")
             if not sensor.is_enabled:
-                raise RuntimeError("Sensor is disabled")
+                raise RuntimeError("Датчик выключен")
 
             session = EmulationSessions(
                 sensor_id=sensor.id,
@@ -76,7 +76,7 @@ class EmulatorEngine:
                 .order_by(EmulationSessions.id.desc())
             )
             if session is None:
-                raise LookupError("Running emulation session not found")
+                raise LookupError("Запущенная сессия эмуляции не найдена")
             from datetime import datetime
 
             session.status = EmulationStatus.STOPPED
